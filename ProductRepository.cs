@@ -2,11 +2,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Runtime.Remoting.Contexts;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace ParallelLoadData
 {
@@ -18,25 +21,51 @@ namespace ParallelLoadData
 
         }
 
-        public static async Task OpenServerSQL(NpgsqlConnection connect, NpgsqlCommand request, NpgsqlDataReader reader)
+        public static async Task ConnectTableSQL(List<Product> list, System.Windows.Forms.ProgressBar progressBar, CancellationToken token, System.Windows.Forms.Label status)
         {
-            await connect.OpenAsync();
-            reader = request.ExecuteReader();
-        }
+            var countRows = 0;
+            int defaultMinValue = 0;
 
-        public static async Task ReaderTable(NpgsqlDataReader reader, List<Product> list)
-        {
-            while(await reader.ReadAsync())
+            string hostServer = "Host=localhost;Port=5432;Username=postgres;Password=Nik2006151984_;Database=product_db";
+            var connect = new NpgsqlConnection(hostServer);
+            await connect.OpenAsync(token);
+
+            var countCmd = new NpgsqlCommand("SELECT COUNT(*) FROM products", connect);
+            int totalRows = Convert.ToInt32(await countCmd.ExecuteScalarAsync(token));
+
+            progressBar.Maximum = totalRows;
+            progressBar.Minimum = defaultMinValue;
+
+            var requestSQL = new NpgsqlCommand("SELECT * FROM products", connect);
+            var reader = requestSQL.ExecuteReader();
+
+            while (await reader.ReadAsync())
             {
+                if (token.IsCancellationRequested)
+                {
+                    status.Text = "Status: load was stoped!";
+                    progressBar.Value = defaultMinValue;
+                    return;
+                }
+
+                countRows += 1;
+
                 var product = new Product(
                     reader.GetInt32(0),
                     reader.GetString(1),
-                    reader.GetDecimal(2),
+                    reader.GetInt32(2),
                     reader.GetString(3)
                 );
-                
+
                 list.Add(product);
+                progressBar.Value = countRows;
+
+                if (progressBar.Value == 100)
+                {
+                    status.Text = "Status: Load is successful!";
+                }
+                await Task.Delay(150);
             }
-        } 
+        }
     }
 }
