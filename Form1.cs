@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,13 +23,15 @@ namespace ParallelLoadData
             InitializeComponent();
         }
 
-        private async void Form1_Load(object sender, EventArgs e)
+        private void Form1_Load(object sender, EventArgs e)
         {
-
+            textBox1.Text = "Enter product name...";
+            textBox1.ForeColor = Color.Gray;
         }
 
         private async void button2_Click(object sender, EventArgs e)
         {
+            products.Clear();
             dataGridView1.DataSource = null;
 
             _cts = new CancellationTokenSource();
@@ -69,6 +72,40 @@ namespace ParallelLoadData
         private void button1_Click(object sender, EventArgs e)
         {
             _cts.Cancel();
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            dataGridView1.DataSource = null;
+            var foundItem = textBox1.Text;
+            var tempList = new List<Product>();
+            tempList = null;
+
+            if (products is null)
+            {
+                label1.Text = "Status: List is empty!";
+                return;
+            }
+                
+            var resultSearch = ProductRepository.SearchByName(products, textBox1.Text);
+            
+            dataGridView1.DataSource = resultSearch.ToList();
+
+            if(tempList is null)
+            {
+                label1.Text = "Status: Search is not successful";
+            }
+            else
+            {
+                label1.Text = "Status: Search is successful";
+            }
+
+            resultSearch = null;
         }
     }
 }

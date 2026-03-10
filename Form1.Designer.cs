@@ -84,14 +84,18 @@
             this.button3.TabIndex = 4;
             this.button3.Text = "Search";
             this.button3.UseVisualStyleBackColor = true;
+            this.button3.Click += new System.EventHandler(this.button3_Click);
             // 
             // textBox1
             // 
+            this.textBox1.AccessibleDescription = "";
+            this.textBox1.AccessibleName = "";
             this.textBox1.Location = new System.Drawing.Point(548, 410);
             this.textBox1.Multiline = true;
             this.textBox1.Name = "textBox1";
             this.textBox1.Size = new System.Drawing.Size(240, 28);
             this.textBox1.TabIndex = 5;
+            this.textBox1.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
             // 
             // label1
             // 

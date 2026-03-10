@@ -1,6 +1,8 @@
 ﻿using Npgsql;
 using System;
+using System.CodeDom;
 using System.Collections.Generic;
+using System.Data.SqlTypes;
 using System.Linq;
 using System.Reflection.Emit;
 using System.Runtime.Remoting.Contexts;
@@ -66,6 +68,15 @@ namespace ParallelLoadData
                 }
                 await Task.Delay(150);
             }
+        }
+
+        public static IEnumerable<Product> SearchByName(List<Product> list, string nameProduct)
+        {
+            if(list is null)
+                throw new ArgumentNullException(nameof(list));
+            
+            var result = list.Where(p => p.Name == nameProduct);
+            return result;
         }
     }
 }
